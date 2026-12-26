@@ -18,7 +18,7 @@ originalAxes = imageAxes(tab, [0.04 0.13 0.27 0.56], '原始图像');
 noisyAxes = imageAxes(tab, [0.365 0.13 0.27 0.56], '加噪图像');
 filteredAxes = imageAxes(tab, [0.69 0.13 0.27 0.56], '滤波结果');
 control(tab, 'pushbutton', [0.04 0.84 0.14 0.065], '打开图像', @openImage);
-control(tab, 'pushbutton', [0.19 0.84 0.14 0.065], '生成示例图', @demoImage);
+control(tab, 'pushbutton', [0.19 0.84 0.14 0.065], '载入示例图', @demoImage);
 noiseMenu = control(tab, 'popupmenu', [0.365 0.84 0.16 0.065], ...
     {'椒盐噪声', '高斯噪声', '泊松噪声', '斑点噪声', '均匀噪声'});
 control(tab, 'pushbutton', [0.535 0.84 0.1 0.065], '加噪', @addNoise);
@@ -47,6 +47,11 @@ control(tab, 'pushbutton', [0.86 0.84 0.1 0.065], '滤波', @applyFilter);
 
     function demoImage(~, ~)
         if ~imageToolsAvailable(), return; end
+        examplePath = fullfile(fileparts(mfilename('fullpath')), 'assets', 'demo-mecha.jpg');
+        if isfile(examplePath)
+            setImage(im2double(imread(examplePath)));
+            return;
+        end
         [x, y] = meshgrid(linspace(-1, 1, 256));
         disk = double(x.^2 + y.^2 < 0.42);
         checker = mod(floor(6*x) + floor(6*y), 2);
@@ -63,7 +68,7 @@ control(tab, 'pushbutton', [0.86 0.84 0.1 0.065], '滤波', @applyFilter);
 
     function addNoise(~, ~)
         if isempty(original)
-            errordlg('请先打开图像或生成示例图。', '加噪');
+            errordlg('请先打开图像或载入示例图。', '加噪');
             return;
         end
         switch get(noiseMenu, 'Value')
@@ -84,7 +89,7 @@ control(tab, 'pushbutton', [0.86 0.84 0.1 0.065], '滤波', @applyFilter);
 
     function applyFilter(~, ~)
         if isempty(original)
-            errordlg('请先打开图像或生成示例图。', '滤波');
+            errordlg('请先打开图像或载入示例图。', '滤波');
             return;
         end
         input = noisy;
